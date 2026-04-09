@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>LocalMart Delivery</title>
+</head>
+
+<body>
+<h2>Signup</h2>
+
+<input type="text" id="signupUser" placeholder="Username">
+
+<input type="password" id="signupPass" placeholder="Password">
+
+<button onclick="signup()">Signup</button>
+
+
+<h2>Login</h2>
+
+<input type="text" id="loginUser" placeholder="Username">
+
+<input type="password" id="loginPass" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<h1>Nearby Shops</h1>
+
+<button onclick="loadShops()">Show Shops</button>
+
+<ul id="shopList"></ul>
+
+
+<h2>Place Order</h2>
+
+<input type="number" id="shopId" placeholder="Shop ID">
+
+<br><br>
+
+<textarea id="items" placeholder="Write items here"></textarea>
+
+<br><br>
+
+<button onclick="placeOrder()">Place Order</button>
+
+
+<button onclick="viewOrders()">View Orders</button>
+<h2>Assign Delivery Boy</h2>
+
+<input type="number" id="deliveryOrder" placeholder="Order Index">
+
+<input type="number" id="deliveryBoy" placeholder="Delivery Boy ID">
+
+<button onclick="assignDelivery()">Assign Delivery</button>
+
+<ul id="orderList"></ul>
+
+
+
+
+<h2>Update Order Status</h2>
+
+<input type="number" id="orderIndex" placeholder="Order Index">
+
+<input type="text" id="newStatus" placeholder="New Status">
+
+<button onclick="updateStatus()">Update Status</button>
+
+
+<script>
+
+async function loadShops() {
+    let response = await fetch("http://127.0.0.1:8000/shops");
+    let shops = await response.json();
+
+    let list = document.getElementById("shopList");
+    list.innerHTML = "";
+
+    shops.forEach(shop => {
+        let li = document.createElement("li");
+        li.innerText = shop.id + " - " + shop.name + " - " + shop.location;
+        list.appendChild(li);
+    });
+}
+
+async function placeOrder() {
+
+    let shopId = document.getElementById("shopId").value;
+    let items = document.getElementById("items").value;
+
+    let response = await fetch(
+        "http://127.0.0.1:8000/order?shop_id=" + shopId + "&items=" + items,
+        { method: "POST" }
+    );
+
+    let data = await response.json();
+
+    alert(data.message);
+}
+
+async function viewOrders() {
+
+    let response = await fetch("http://127.0.0.1:8000/orders");
+    let orders = await response.json();
+
+    let list = document.getElementById("orderList");
+    list.innerHTML = "";
+
+    orders.forEach((order, index) => {
+        let li = document.createElement("li");
+        li.innerText = "Order " + index + " | Shop ID: " + order.shop_id + " | Items: " + order.items + " | Status: " + order.status;
+        list.appendChild(li);
+    });
+}
+
+async function updateStatus(){
+
+    let index = document.getElementById("orderIndex").value;
+    let status = document.getElementById("newStatus").value;
+
+    let response = await fetch(
+        "http://127.0.0.1:8000/update_status?order_index=" + index + "&status=" + status,
+        { method: "PUT" }
+    );
+
+    let data = await response.json();
+
+    alert(data.message);
+}
+async function assignDelivery(){
+
+    let order = document.getElementById("deliveryOrder").value;
+    let boy = document.getElementById("deliveryBoy").value;
+
+    let response = await fetch(
+        "http://127.0.0.1:8000/assign_delivery?order_index=" + order + "&delivery_id=" + boy,
+        { method: "PUT" }
+    );
+
+    let data = await response.json();
+
+    alert(data.message);
+}
+
+</script>
+
+</body>
+</html>
